@@ -426,7 +426,7 @@ public class MainActivity extends Activity {
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
             fullscreen.setVisibility(View.VISIBLE);
             chrome.setVisibility(View.GONE);
-            setImmersive(true);
+            setFullscreenUi(true);
             setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE);
         }
 
@@ -444,12 +444,12 @@ public class MainActivity extends Activity {
         customView = null;
         if (customCallback != null) customCallback.onCustomViewHidden();
         customCallback = null;
-        setImmersive(false);
+        setFullscreenUi(false);
         setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED);
     }
 
     @SuppressWarnings("deprecation")
-    private void setImmersive(boolean on) {
+    private void setFullscreenUi(boolean on) {
         View decor = getWindow().getDecorView();
         if (on) {
             getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
