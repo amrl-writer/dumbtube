@@ -156,17 +156,17 @@ public class MainActivity extends Activity {
         bar.setPadding(dp(14), 0, dp(4), 0);
 
         TextView title = new TextView(this);
-        title.setText("dumbtube");
-        title.setTextColor(Color.WHITE);
+        title.setTextColor(Color.parseColor("#E8E8E8"));
         title.setTypeface(Typeface.MONOSPACE, Typeface.BOLD);
-        title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 19);
+        title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 18);
+        title.setText("> dumbtube_");
         title.setOnClickListener(v -> web.loadUrl(prefs.getBoolean("noalgo", true) ? SUBS : HOME));
         bar.addView(title, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
 
         algoBtn = new Button(this);
         algoBtn.setAllCaps(false);
-        algoBtn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
-        algoBtn.setTypeface(Typeface.DEFAULT_BOLD);
+        algoBtn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
+        algoBtn.setTypeface(Typeface.MONOSPACE, Typeface.BOLD);
         algoBtn.setPadding(dp(14), 0, dp(14), 0);
         algoBtn.setMinHeight(0);
         algoBtn.setMinimumHeight(0);
@@ -177,28 +177,37 @@ public class MainActivity extends Activity {
         bar.addView(algoBtn, lp);
 
         TextView menu = new TextView(this);
-        menu.setText("⋮");
-        menu.setTextColor(Color.WHITE);
-        menu.setTextSize(TypedValue.COMPLEX_UNIT_SP, 26);
+        menu.setText("MENU");
+        menu.setTextColor(Color.parseColor("#E8E8E8"));
+        menu.setTypeface(Typeface.MONOSPACE, Typeface.BOLD);
+        menu.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
         menu.setGravity(Gravity.CENTER);
         menu.setOnClickListener(this::showMenu);
-        bar.addView(menu, new LinearLayout.LayoutParams(dp(44), ViewGroup.LayoutParams.MATCH_PARENT));
-        return bar;
+        bar.addView(menu, new LinearLayout.LayoutParams(dp(58), ViewGroup.LayoutParams.MATCH_PARENT));
+
+        // linha fina embaixo da barra, como a borda de uma tela de LCD
+        LinearLayout wrap = new LinearLayout(this);
+        wrap.setOrientation(LinearLayout.VERTICAL);
+        wrap.addView(bar, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
+        View line = new View(this);
+        line.setBackgroundColor(Color.parseColor("#333333"));
+        wrap.addView(line, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(1)));
+        return wrap;
     }
 
     private void updateAlgoButton() {
         boolean off = prefs.getBoolean("noalgo", true);
         GradientDrawable bg = new GradientDrawable();
-        bg.setCornerRadius(dp(18));
+        bg.setCornerRadius(0);
         if (off) {
             bg.setColor(Color.TRANSPARENT);
-            bg.setStroke(dp(1), Color.parseColor("#777777"));
-            algoBtn.setTextColor(Color.WHITE);
-            algoBtn.setText("Algoritmo: OFF");
+            bg.setStroke(dp(1), Color.parseColor("#E8E8E8"));
+            algoBtn.setTextColor(Color.parseColor("#E8E8E8"));
+            algoBtn.setText("ALGORITMO: OFF");
         } else {
-            bg.setColor(Color.parseColor("#C62828"));
-            algoBtn.setTextColor(Color.WHITE);
-            algoBtn.setText("Algoritmo: ON");
+            bg.setColor(Color.parseColor("#E8E8E8"));
+            algoBtn.setTextColor(Color.BLACK);
+            algoBtn.setText("ALGORITMO: ON");
         }
         algoBtn.setBackground(bg);
     }
@@ -255,8 +264,9 @@ public class MainActivity extends Activity {
         pm.getMenu().add(0, 3, 2, "Limite por tela: " + (limit == 0 ? "sem limite" : limit + " vídeos"));
         pm.getMenu().add(0, 4, 3, prefs.getBoolean("nocomments", false) ? "Mostrar comentários" : "Esconder comentários");
         pm.getMenu().add(0, 5, 4, prefs.getBoolean("gray", false) ? "Tela colorida" : "Tela em preto e branco");
-        pm.getMenu().add(0, 6, 5, "Recarregar");
-        pm.getMenu().add(0, 7, 6, "Sobre / código-fonte");
+        pm.getMenu().add(0, 8, 5, prefs.getBoolean("retro", true) ? "Visual normal do YouTube" : "Visual dumbphone");
+        pm.getMenu().add(0, 6, 6, "Recarregar");
+        pm.getMenu().add(0, 7, 7, "Sobre / código-fonte");
         pm.setOnMenuItemClickListener(item -> {
             switch (item.getItemId()) {
                 case 1: web.loadUrl(LOGIN); break;
@@ -266,6 +276,7 @@ public class MainActivity extends Activity {
                 case 5: flip("gray", false); break;
                 case 6: web.reload(); break;
                 case 7: openExternal(Uri.parse("https://github.com/" + REPO)); break;
+                case 8: flip("retro", true); break;
             }
             return true;
         });
@@ -327,6 +338,7 @@ public class MainActivity extends Activity {
             o.put("gray", prefs.getBoolean("gray", false));
             o.put("nocomments", prefs.getBoolean("nocomments", false));
             o.put("limit", prefs.getInt("limit", 15));
+            o.put("retro", prefs.getBoolean("retro", true));
             return o.toString();
         } catch (Exception e) {
             return "{}";

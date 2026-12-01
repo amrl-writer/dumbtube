@@ -3,17 +3,18 @@
 YouTube no estilo **dumbphone** para Android. Você entra com a sua conta (o YouTube Premium continua valendo), mas o app tira o que prende você no scroll:
 
 - **Sem miniaturas**: só título, canal e duração
-- **Sem Shorts**: some do menu e dos feeds, e link de Short abre como vídeo normal
+- **Sem Shorts e sem posts da comunidade**: somem do menu, dos feeds, da busca e das abas dos canais; link de Short abre como vídeo normal
 - **Scroll limitado**: 15 vídeos por tela; depois disso, mais 5 só depois de esperar 5 segundos (até 3 vezes)
 - **Botão "Algoritmo: OFF"**: abre direto nas Inscrições (em ordem de publicação) e esconde a página Início, os recomendados, a tela final e o autoplay. Pra religar tem uma espera de 3 segundos.
 - **Segundo plano**: o vídeo continua tocando com a tela desligada
+- **Visual dumbphone**: tela preta, fonte monoespaçada, vídeos numerados como itens de menu e barra de baixo só com texto (dá pra voltar ao visual normal no MENU)
 - Opcional: esconder comentários e deixar a tela em preto e branco
 
 ## Instalar
 
 1. No celular, abra a [última versão](https://github.com/amrl-writer/dumbtube/releases/latest) e baixe o `DumbTube.apk`
 2. Toque no arquivo e permita instalar apps desta fonte
-3. Abra o app, toque em **⋮ → Entrar / trocar de conta** e faça login
+3. Abra o app, toque em **MENU → Entrar / trocar de conta** e faça login
 
 O app avisa sozinho quando tem versão nova.
 
