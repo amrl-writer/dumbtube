@@ -300,7 +300,8 @@ public class MainActivity extends Activity {
         pm.getMenu().add(0, 5, 4, prefs.getBoolean("gray", false) ? "Tela colorida" : "Tela em preto e branco");
         pm.getMenu().add(0, 8, 5, prefs.getBoolean("retro", true) ? "Visual normal do YouTube" : "Visual minimalista");
         pm.getMenu().add(0, 6, 6, "Recarregar");
-        pm.getMenu().add(0, 7, 7, "Sobre / código-fonte");
+        pm.getMenu().add(0, 9, 7, "Enviar diagnóstico desta tela");
+        pm.getMenu().add(0, 7, 8, "Sobre / código-fonte");
         pm.setOnMenuItemClickListener(item -> {
             switch (item.getItemId()) {
                 case 1: web.loadUrl(LOGIN); break;
@@ -311,10 +312,29 @@ public class MainActivity extends Activity {
                 case 6: web.reload(); break;
                 case 7: openExternal(Uri.parse("https://github.com/" + REPO)); break;
                 case 8: flip("retro", true); web.reload(); break;
+                case 9: shareDiagnostics(); break;
             }
             return true;
         });
         pm.show();
+    }
+
+    /** Compartilha o esqueleto da página (só nomes de elementos e classes, sem textos nem links). */
+    private void shareDiagnostics() {
+        web.evaluateJavascript("window.__dumb ? window.__dumb.skeleton() : ''", value -> {
+            try {
+                String text = new JSONArray("[" + value + "]").getString(0);
+                if (text.isEmpty()) return;
+                if (text.length() > 90000) text = text.substring(0, 90000);
+                Intent send = new Intent(Intent.ACTION_SEND)
+                        .setType("text/plain")
+                        .putExtra(Intent.EXTRA_SUBJECT, "Diagnóstico DumbTube")
+                        .putExtra(Intent.EXTRA_TEXT, "Diagnóstico DumbTube v" + localVersion() + "\n" + text);
+                startActivity(Intent.createChooser(send, "Enviar diagnóstico"));
+            } catch (Exception e) {
+                Toast.makeText(this, "Não consegui gerar o diagnóstico", Toast.LENGTH_SHORT).show();
+            }
+        });
     }
 
     private void flip(String key, boolean def) {
