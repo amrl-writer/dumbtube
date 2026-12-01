@@ -1,0 +1,49 @@
+plugins {
+    id 'com.android.application'
+}
+
+def buildNumber = Integer.parseInt(System.getenv("VERSION_CODE") ?: "1")
+
+android {
+    namespace 'io.github.amrlwriter.dumbtube'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'io.github.amrlwriter.dumbtube'
+        minSdk 26
+        targetSdk 34
+        versionCode buildNumber
+        versionName "0.1." + buildNumber
+    }
+
+    // Chave fixa e pública, só para as atualizações instalarem por cima da versão anterior.
+    // Quem fizer fork deve gerar a própria chave.
+    signingConfigs {
+        dumb {
+            storeFile file('dumbtube.keystore')
+            storePassword 'dumbtube'
+            keyAlias 'dumbtube'
+            keyPassword 'dumbtube'
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.dumb
+        }
+        debug {
+            signingConfig signingConfigs.dumb
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    lint {
+        abortOnError false
+        checkReleaseBuilds false
+    }
+}
