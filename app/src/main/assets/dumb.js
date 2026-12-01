@@ -31,7 +31,7 @@
   }
   var CSS = [
     /* Shorts e posts de comunidade: sempre fora */
-    'ytm-pivot-bar-item-renderer:has(.pivot-shorts),',
+    'html body ytm-pivot-bar-item-renderer:has(.pivot-shorts),',
     'ytm-reel-shelf-renderer, ytm-shorts-lockup-view-model, ytm-shorts-lockup-view-model-v2, ytm-reel-item-renderer,',
     'grid-shelf-view-model:has(ytm-shorts-lockup-view-model), grid-shelf-view-model:has(ytm-shorts-lockup-view-model-v2),',
     hasAny('ytm-shorts-lockup-view-model') + ',',
@@ -61,7 +61,7 @@
     'html.dumb-nothumbs ytm-compact-video-renderer {border-bottom:1px solid rgba(128,128,128,.25)!important}',
 
     /* Algoritmo desligado: sem Início, sem relacionados, sem tela final */
-    'html.dumb-noalgo ytm-pivot-bar-item-renderer:has(.pivot-w2w),',
+    'html.dumb-noalgo body ytm-pivot-bar-item-renderer:has(.pivot-w2w),',
     'html.dumb-noalgo ytm-item-section-renderer[section-identifier="related-items"],',
     'html.dumb-noalgo ytm-watch-next-secondary-results-renderer,',
     'html.dumb-noalgo .ytp-autonav-endscreen-countdown-overlay, html.dumb-noalgo .ytp-endscreen-content,',
@@ -79,81 +79,72 @@
     /* Tons de cinza */
     'html.dumb-gray {filter:grayscale(1)!important}',
 
-    /* ===== Visual dumbphone: tela monocromática, fonte mono, lista numerada ===== */
+    /* ===== Visual minimalista: flat, preto, sem divisórias, sem enfeites ===== */
     'html.dumb-retro.dumb-retro {color-scheme:dark;',
     '--yt-spec-base-background:#000!important; --yt-spec-raised-background:#000!important;',
-    '--yt-spec-menu-background:#0d0d0d!important; --yt-spec-general-background-a:#000!important;',
-    '--yt-spec-general-background-b:#000!important; --yt-spec-general-background-c:#0d0d0d!important;',
-    '--yt-spec-text-primary:#e8e8e8!important; --yt-spec-text-secondary:#8c8c8c!important;',
-    '--yt-spec-text-disabled:#555!important; --yt-spec-icon-active-other:#e8e8e8!important;',
-    '--yt-spec-icon-inactive:#8c8c8c!important; --yt-spec-10-percent-layer:#262626!important;',
-    '--yt-spec-badge-chip-background:#1a1a1a!important; --yt-spec-call-to-action:#e8e8e8!important;',
-    '--yt-spec-brand-icon-active:#e8e8e8!important; --yt-spec-static-brand-red:#e8e8e8!important;',
+    '--yt-spec-menu-background:#111!important; --yt-spec-general-background-a:#000!important;',
+    '--yt-spec-general-background-b:#000!important; --yt-spec-general-background-c:#111!important;',
+    '--yt-spec-text-primary:#f2f2f2!important; --yt-spec-text-secondary:#8a8a8a!important;',
+    '--yt-spec-text-disabled:#555!important; --yt-spec-icon-active-other:#f2f2f2!important;',
+    '--yt-spec-icon-inactive:#8a8a8a!important; --yt-spec-10-percent-layer:transparent!important;',
+    '--yt-spec-badge-chip-background:#151515!important; --yt-spec-call-to-action:#f2f2f2!important;',
+    '--yt-spec-brand-icon-active:#f2f2f2!important; --yt-spec-static-brand-red:#f2f2f2!important;',
     '--yt-spec-brand-background-solid:#000!important; --yt-spec-brand-background-primary:#000!important;',
-    '--yt-spec-wordmark-text:#e8e8e8!important; --yt-spec-suggested-action:#1a1a1a!important}',
-    'html.dumb-retro, html.dumb-retro body, html.dumb-retro ytm-app, html.dumb-retro ytm-mobile-topbar-renderer,',
-    'html.dumb-retro ytm-pivot-bar-renderer, html.dumb-retro .mobile-topbar-header, html.dumb-retro ytm-browse,',
-    'html.dumb-retro ytm-search, html.dumb-retro ytm-watch, html.dumb-retro ytm-single-column-watch-next-results-renderer',
-    '{background:#000!important}',
-    /* fonte de celular antigo em tudo, menos no player */
-    'html.dumb-retro body *:not(#player *):not(.html5-video-player *)',
-    '{font-family:"Droid Sans Mono","Roboto Mono","DejaVu Sans Mono",monospace!important;letter-spacing:0!important}',
-    'html.dumb-retro ytm-app *:not(#player *):not(.html5-video-player *):not(img) {border-radius:0!important}',
-    /* sem logo, sem avatares, sem enfeites */
-    'html.dumb-retro ytm-home-logo, html.dumb-retro yt-decorated-avatar-view-model,',
-    'html.dumb-retro .ytLockupMetadataViewModelAvatar, html.dumb-retro ytm-video-with-context-renderer ytm-profile-icon,',
-    'html.dumb-retro ytm-compact-video-renderer ytm-profile-icon, html.dumb-retro ytm-media-item ytm-profile-icon,',
-    'html.dumb-retro ytm-rich-item-renderer yt-avatar-shape, html.dumb-retro ytm-video-with-context-renderer yt-avatar-shape,',
-    'html.dumb-retro yt-thumbnail-badge-view-model, html.dumb-retro yt-thumbnail-overlay-badge-view-model,',
-    'html.dumb-retro .ytLockupMetadataViewModelMenuButton, html.dumb-retro ytm-menu-renderer.media-item-menu',
+    '--yt-spec-wordmark-text:#f2f2f2!important; --yt-spec-suggested-action:#151515!important}',
+    'html.dumb-retro, html.dumb-retro body, html.dumb-retro ytm-app, html.dumb-retro ytm-pivot-bar-renderer,',
+    'html.dumb-retro ytm-browse, html.dumb-retro ytm-search, html.dumb-retro ytm-watch,',
+    'html.dumb-retro ytm-single-column-watch-next-results-renderer {background:#000!important}',
+    /* a barra de cima do YouTube sai: o app já tem a dele, com busca */
+    'html.dumb-retro ytm-mobile-topbar-renderer, html.dumb-retro .mobile-topbar-header {display:none!important}',
+    /* sem avatares, selos, menus de três pontos e filtros do Início */
+    'html.dumb-retro yt-decorated-avatar-view-model, html.dumb-retro .ytLockupMetadataViewModelAvatar,',
+    'html.dumb-retro ytm-video-with-context-renderer ytm-profile-icon, html.dumb-retro ytm-compact-video-renderer ytm-profile-icon,',
+    'html.dumb-retro ytm-media-item ytm-profile-icon, html.dumb-retro ytm-rich-item-renderer yt-avatar-shape,',
+    'html.dumb-retro ytm-video-with-context-renderer yt-avatar-shape, html.dumb-retro yt-thumbnail-badge-view-model,',
+    'html.dumb-retro yt-thumbnail-overlay-badge-view-model, html.dumb-retro .ytLockupMetadataViewModelMenuButton,',
+    'html.dumb-retro ytm-menu-renderer.media-item-menu, html.dumb-retro ytm-feed-filter-chip-bar-renderer',
     '{display:none!important}',
-    /* cada vídeo vira uma linha de menu */
-    'html.dumb-retro body {counter-reset:dumb}',
-    'html.dumb-retro ytm-rich-item-renderer, html.dumb-retro ytm-video-with-context-renderer,',
-    'html.dumb-retro ytm-compact-video-renderer, html.dumb-retro ytm-playlist-video-renderer,',
-    'html.dumb-retro ytm-compact-playlist-renderer {margin:0!important;padding:10px 14px!important;',
-    'border-bottom:1px dashed #333!important;background:#000!important}',
+    /* cada vídeo é só texto, com respiro e sem linha separando */
+    'html.dumb-retro ytm-rich-item-renderer, html.dumb-retro ytm-video-with-context-renderer, html.dumb-retro ytm-compact-video-renderer, html.dumb-retro ytm-playlist-video-renderer, html.dumb-retro ytm-compact-playlist-renderer {margin:0!important;padding:14px 22px!important;border:0!important;',
+    'background:transparent!important;box-shadow:none!important;min-height:0!important}',
+    'html.dumb-retro ytm-rich-item-renderer [class*="ytLockup"], html.dumb-retro yt-lockup-view-model,',
+    'html.dumb-retro yt-lockup-metadata-view-model, html.dumb-retro ytm-media-item, html.dumb-retro .media-item-metadata,',
+    'html.dumb-retro .media-item-info {padding:0!important;margin-left:0!important;margin-right:0!important;',
+    'margin-top:0!important;margin-bottom:0!important;min-height:0!important;border:0!important}',
     'html.dumb-retro ytm-rich-item-renderer:active, html.dumb-retro ytm-video-with-context-renderer:active,',
-    'html.dumb-retro ytm-compact-video-renderer:active {background:#e8e8e8!important}',
-    'html.dumb-retro ytm-rich-item-renderer:active *, html.dumb-retro ytm-video-with-context-renderer:active *,',
-    'html.dumb-retro ytm-compact-video-renderer:active * {color:#000!important}',
-    'html.dumb-retro .ytLockupMetadataViewModelTitle, html.dumb-retro .media-item-headline {counter-increment:dumb;',
-    'font-size:15px!important;line-height:1.35!important;font-weight:600!important;color:#e8e8e8!important}',
-    'html.dumb-retro .ytLockupMetadataViewModelTitle::before, html.dumb-retro .media-item-headline::before',
-    '{content:counter(dumb, decimal-leading-zero) " ";color:#8c8c8c;font-weight:400}',
+    'html.dumb-retro ytm-compact-video-renderer:active {background:#111!important}',
+    'html.dumb-retro .ytLockupMetadataViewModelTitle, html.dumb-retro .media-item-headline {font-size:17px!important;',
+    'line-height:1.32!important;font-weight:400!important;color:#f2f2f2!important}',
     'html.dumb-retro yt-content-metadata-view-model, html.dumb-retro .media-item-byline,',
-    'html.dumb-retro ytm-badge-and-byline-renderer {font-size:12px!important;color:#8c8c8c!important}',
-    'html.dumb-retro .ytLockupViewModelHost, html.dumb-retro yt-lockup-view-model > div {padding:0!important;margin:0!important}',
-    /* barra de baixo: só texto, como as teclas de função */
-    'html.dumb-retro ytm-pivot-bar-renderer {border-top:1px solid #333!important;box-shadow:none!important}',
-    'html.dumb-retro ytm-pivot-bar-item-renderer svg, html.dumb-retro ytm-pivot-bar-item-renderer c3-icon,',
-    'html.dumb-retro ytm-pivot-bar-item-renderer yt-icon-shape, html.dumb-retro ytm-pivot-bar-item-renderer img {display:none!important}',
-    'html.dumb-retro ytm-pivot-bar-item-renderer, html.dumb-retro ytm-pivot-bar-item-renderer * {text-transform:uppercase!important;',
-    'font-size:13px!important;font-weight:600!important;color:#8c8c8c!important}',
+    'html.dumb-retro ytm-badge-and-byline-renderer {font-size:13px!important;color:#7a7a7a!important;margin-top:5px!important}',
+    /* barra de baixo: só as palavras, centralizadas */
+    'html.dumb-retro ytm-pivot-bar-renderer {border:0!important;box-shadow:none!important}',
+    'html.dumb-retro ytm-pivot-bar-item-renderer :is(svg, c3-icon, yt-icon, yt-icon-shape, img, yt-avatar-shape,',
+    'ytm-profile-icon, [class*="icon"], [class*="Icon"], [class*="avatar"], [class*="Avatar"]) {display:none!important}',
+    'html.dumb-retro ytm-pivot-bar-item-renderer .pivot-bar-item-tab {display:flex!important;flex-direction:column!important;',
+    'align-items:center!important;justify-content:center!important;height:100%!important;padding:0!important}',
+    'html.dumb-retro ytm-pivot-bar-item-renderer, html.dumb-retro ytm-pivot-bar-item-renderer * {font-size:14px!important;',
+    'font-weight:400!important;color:#6f6f6f!important;text-transform:none!important;margin:0!important;line-height:1!important}',
     'html.dumb-retro ytm-pivot-bar-item-renderer [aria-selected="true"], html.dumb-retro ytm-pivot-bar-item-renderer [aria-selected="true"] *',
-    '{color:#e8e8e8!important;text-decoration:underline!important}',
-    /* topo, botões e chips em preto e branco */
-    'html.dumb-retro ytm-mobile-topbar-renderer {border-bottom:1px solid #333!important;box-shadow:none!important}',
-    'html.dumb-retro ytm-mobile-topbar-renderer svg, html.dumb-retro ytm-pivot-bar-renderer svg {filter:grayscale(1)!important}',
-    'html.dumb-retro ytm-chip-cloud-chip-renderer, html.dumb-retro ytm-app .yt-spec-button-shape-next:not(.html5-video-player *)',
-    '{background:#000!important;color:#e8e8e8!important;border:1px solid #444!important;box-shadow:none!important}',
+    '{color:#f2f2f2!important;font-weight:500!important}',
+    /* botões da página do vídeo: pílulas lisas, sem borda */
+    'html.dumb-retro ytm-app .yt-spec-button-shape-next:not(.html5-video-player *) {background:#151515!important;',
+    'border:0!important;box-shadow:none!important;color:#f2f2f2!important}',
     'html.dumb-retro yt-badge-view-model, html.dumb-retro .badge-style-type-live-now, html.dumb-retro ytm-badge',
     '{filter:grayscale(1)!important}',
-    /* títulos de seção no estilo cabeçalho de menu */
-    'html.dumb-retro h2, html.dumb-retro yt-section-header-view-model, html.dumb-retro .shelf-header-layout-wiz__title',
-    '{text-transform:uppercase!important;font-size:12px!important;color:#8c8c8c!important;letter-spacing:.08em!important}',
+    'html.dumb-retro h2, html.dumb-retro yt-section-header-view-model {font-size:14px!important;font-weight:500!important;',
+    'color:#8a8a8a!important}',
 
     /* Limite de scroll */
     '.dumb-cut {display:none!important}',
     'html.dumb-noload ytm-continuation-item-renderer {display:none!important}',
-    '#dumb-bar {position:fixed!important;left:50%!important;transform:translateX(-50%)!important;bottom:72px!important;',
-    'z-index:2147483647!important;background:#000!important;color:#e8e8e8!important;border:1px solid #e8e8e8!important;',
-    'padding:10px 14px!important;white-space:nowrap!important;text-align:center!important;max-width:92vw!important;',
-    'font:500 14px/1.3 "Droid Sans Mono","Roboto Mono",monospace!important;border-radius:0!important}',
-    '#dumb-bar button {margin-left:12px!important;background:#e8e8e8!important;color:#000!important;border:0!important;',
-    'padding:6px 10px!important;border-radius:0!important;text-transform:uppercase!important;',
-    'font:700 13px "Droid Sans Mono","Roboto Mono",monospace!important}',
-    '#dumb-bar button:disabled {background:#333!important;color:#888!important}'
+    '#dumb-bar {position:fixed!important;left:16px!important;right:16px!important;bottom:72px!important;',
+    'z-index:2147483647!important;background:#151515!important;color:#9a9a9a!important;border:0!important;',
+    'border-radius:16px!important;padding:12px 8px 12px 18px!important;display:flex!important;align-items:center!important;',
+    'justify-content:space-between!important;font:400 14px/1.3 Roboto,Arial,sans-serif!important}',
+    '#dumb-bar button {background:transparent!important;color:#f2f2f2!important;border:0!important;border-radius:10px!important;',
+    'padding:6px 12px!important;font:500 14px Roboto,Arial,sans-serif!important}',
+    '#dumb-bar button:disabled {color:#555!important}'
   ].join('\n');
 
   function ensureStyle() {
@@ -293,10 +284,34 @@
     location.href = '/watch?v=' + m[1];
   }, true);
 
+  /* Sem a barra do YouTube, tira o espaço que a página reservava pra ela (≈48px no topo). */
+  var TOP_FIX = 'ytm-app, .page-container, #app, ytm-browse, ytm-search, ytm-watch, ytm-single-column-browse-results-renderer,' +
+    'ytm-feed-filter-chip-bar-renderer, .player-container, #player-container-id, .sticky-player, ytm-header-bar,' +
+    'ytm-chip-cloud-renderer, ytm-search-header-renderer, .single-column-browse-results-tabs';
+  function fixTop() {
+    if (!root.classList.contains('dumb-retro')) return;
+    var els = [document.body];
+    var list = document.querySelectorAll(TOP_FIX);
+    for (var i = 0; i < list.length; i++) els.push(list[i]);
+    for (var j = 0; j < els.length; j++) {
+      var e = els[j];
+      if (!e || e.dataset.dumbTop === '1') continue;
+      var cs = getComputedStyle(e);
+      var changed = false;
+      if (parseFloat(cs.paddingTop) >= 40 && parseFloat(cs.paddingTop) <= 64) { e.style.setProperty('padding-top', '0px', 'important'); changed = true; }
+      if (parseFloat(cs.marginTop) >= 40 && parseFloat(cs.marginTop) <= 64) { e.style.setProperty('margin-top', '0px', 'important'); changed = true; }
+      if ((cs.position === 'sticky' || cs.position === 'fixed') && parseFloat(cs.top) >= 40 && parseFloat(cs.top) <= 64) {
+        e.style.setProperty('top', '0px', 'important'); changed = true;
+      }
+      if (changed) e.dataset.dumbTop = '1';
+    }
+  }
+
   function tick() {
     ensureStyle();
     if (!checkRoute()) return;
     purge();
+    fixTop();
     var exempt = exemptPage();
     var list = items();
     for (var i = 0; i < list.length; i++) {

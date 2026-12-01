@@ -6,9 +6,9 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.ActivityInfo;
 import android.content.pm.PackageInfo;
+import android.content.res.ColorStateList;
 import android.graphics.Color;
 import android.graphics.Typeface;
-import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -19,6 +19,7 @@ import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowManager;
+import android.view.inputmethod.EditorInfo;
 import android.webkit.CookieManager;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebChromeClient;
@@ -27,9 +28,13 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.Button;
+import android.widget.EditText;
+import android.widget.ImageButton;
+import android.widget.ImageView;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.PopupMenu;
+import android.widget.Switch;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -40,6 +45,7 @@ import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
+import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -60,7 +66,7 @@ public class MainActivity extends Activity {
     private FrameLayout fullscreen;   // vídeo em tela cheia
     private View customView;
     private WebChromeClient.CustomViewCallback customCallback;
-    private Button algoBtn;
+    private Switch algoSwitch;
     private boolean injectedThisPage = false;
     private final Handler ui = new Handler(Looper.getMainLooper());
 
@@ -81,7 +87,7 @@ public class MainActivity extends Activity {
         chrome = new LinearLayout(this);
         chrome.setOrientation(LinearLayout.VERTICAL);
         chrome.addView(buildTopBar(), new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, dp(52)));
+                ViewGroup.LayoutParams.MATCH_PARENT, dp(56)));
 
         web = new WebView(this);
         setupWebView();
@@ -153,63 +159,90 @@ public class MainActivity extends Activity {
         bar.setOrientation(LinearLayout.HORIZONTAL);
         bar.setGravity(Gravity.CENTER_VERTICAL);
         bar.setBackgroundColor(Color.BLACK);
-        bar.setPadding(dp(14), 0, dp(4), 0);
+        bar.setPadding(dp(20), 0, dp(6), 0);
 
         TextView title = new TextView(this);
-        title.setTextColor(Color.parseColor("#E8E8E8"));
-        title.setTypeface(Typeface.MONOSPACE, Typeface.BOLD);
-        title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 18);
-        title.setText("> dumbtube_");
+        title.setText("dumbtube");
+        title.setTextColor(Color.parseColor("#F2F2F2"));
+        title.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 19);
         title.setOnClickListener(v -> web.loadUrl(prefs.getBoolean("noalgo", true) ? SUBS : HOME));
         bar.addView(title, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
 
-        algoBtn = new Button(this);
-        algoBtn.setAllCaps(false);
-        algoBtn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
-        algoBtn.setTypeface(Typeface.MONOSPACE, Typeface.BOLD);
-        algoBtn.setPadding(dp(14), 0, dp(14), 0);
-        algoBtn.setMinHeight(0);
-        algoBtn.setMinimumHeight(0);
-        algoBtn.setStateListAnimator(null);
-        algoBtn.setOnClickListener(v -> toggleAlgorithm());
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT, dp(36));
-        bar.addView(algoBtn, lp);
+        // Interruptor discreto: "algoritmo" + chave
+        algoSwitch = new Switch(this);
+        algoSwitch.setText("algoritmo");
+        algoSwitch.setTextColor(Color.parseColor("#8A8A8A"));
+        algoSwitch.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
+        algoSwitch.setSwitchPadding(dp(8));
+        algoSwitch.setBackground(null);
+        int[][] states = {{android.R.attr.state_checked}, {}};
+        algoSwitch.setThumbTintList(new ColorStateList(states,
+                new int[]{Color.parseColor("#F2F2F2"), Color.parseColor("#7A7A7A")}));
+        algoSwitch.setTrackTintList(new ColorStateList(states,
+                new int[]{Color.parseColor("#6A6A6A"), Color.parseColor("#2A2A2A")}));
+        algoSwitch.setOnClickListener(v -> toggleAlgorithm());
+        LinearLayout.LayoutParams sp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        sp.rightMargin = dp(6);
+        bar.addView(algoSwitch, sp);
 
-        TextView menu = new TextView(this);
-        menu.setText("MENU");
-        menu.setTextColor(Color.parseColor("#E8E8E8"));
-        menu.setTypeface(Typeface.MONOSPACE, Typeface.BOLD);
-        menu.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
-        menu.setGravity(Gravity.CENTER);
-        menu.setOnClickListener(this::showMenu);
-        bar.addView(menu, new LinearLayout.LayoutParams(dp(58), ViewGroup.LayoutParams.MATCH_PARENT));
+        bar.addView(iconButton(R.drawable.ic_search, "Buscar", v -> showSearch()),
+                new LinearLayout.LayoutParams(dp(44), dp(44)));
+        bar.addView(iconButton(R.drawable.ic_more, "Menu", this::showMenu),
+                new LinearLayout.LayoutParams(dp(44), dp(44)));
+        return bar;
+    }
 
-        // linha fina embaixo da barra, como a borda de uma tela de LCD
-        LinearLayout wrap = new LinearLayout(this);
-        wrap.setOrientation(LinearLayout.VERTICAL);
-        wrap.addView(bar, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
-        View line = new View(this);
-        line.setBackgroundColor(Color.parseColor("#333333"));
-        wrap.addView(line, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(1)));
-        return wrap;
+    private ImageButton iconButton(int icon, String label, View.OnClickListener click) {
+        ImageButton b = new ImageButton(this);
+        b.setImageResource(icon);
+        b.setContentDescription(label);
+        b.setScaleType(ImageView.ScaleType.CENTER);
+        TypedValue tv = new TypedValue();
+        getTheme().resolveAttribute(android.R.attr.selectableItemBackgroundBorderless, tv, true);
+        b.setBackgroundResource(tv.resourceId);
+        b.setOnClickListener(click);
+        return b;
     }
 
     private void updateAlgoButton() {
-        boolean off = prefs.getBoolean("noalgo", true);
-        GradientDrawable bg = new GradientDrawable();
-        bg.setCornerRadius(0);
-        if (off) {
-            bg.setColor(Color.TRANSPARENT);
-            bg.setStroke(dp(1), Color.parseColor("#E8E8E8"));
-            algoBtn.setTextColor(Color.parseColor("#E8E8E8"));
-            algoBtn.setText("ALGORITMO: OFF");
-        } else {
-            bg.setColor(Color.parseColor("#E8E8E8"));
-            algoBtn.setTextColor(Color.BLACK);
-            algoBtn.setText("ALGORITMO: ON");
+        algoSwitch.setChecked(!prefs.getBoolean("noalgo", true));
+    }
+
+    private void showSearch() {
+        EditText input = new EditText(this);
+        input.setHint("Buscar no YouTube");
+        input.setSingleLine(true);
+        input.setImeOptions(EditorInfo.IME_ACTION_SEARCH);
+        FrameLayout box = new FrameLayout(this);
+        box.setPadding(dp(20), dp(8), dp(20), 0);
+        box.addView(input);
+        AlertDialog dialog = new AlertDialog.Builder(this)
+                .setView(box)
+                .setPositiveButton("Buscar", (d, w) -> search(input.getText().toString()))
+                .setNegativeButton("Cancelar", null)
+                .create();
+        input.setOnEditorActionListener((v, actionId, ev) -> {
+            if (actionId == EditorInfo.IME_ACTION_SEARCH) {
+                search(input.getText().toString());
+                dialog.dismiss();
+                return true;
+            }
+            return false;
+        });
+        dialog.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE);
+        dialog.show();
+        input.requestFocus();
+    }
+
+    private void search(String q) {
+        q = q.trim();
+        if (q.isEmpty()) return;
+        try {
+            web.loadUrl("https://m.youtube.com/results?search_query=" + URLEncoder.encode(q, "UTF-8"));
+        } catch (Exception ignored) {
         }
-        algoBtn.setBackground(bg);
     }
 
     private void toggleAlgorithm() {
@@ -226,6 +259,7 @@ public class MainActivity extends Activity {
                 .setPositiveButton("Ligar", (d, w) -> setAlgorithmOff(false))
                 .setNegativeButton("Deixa desligado", null)
                 .create();
+        dialog.setOnDismissListener(d -> updateAlgoButton());
         dialog.setOnShowListener(d -> {
             Button ok = dialog.getButton(AlertDialog.BUTTON_POSITIVE);
             ok.setEnabled(false);
@@ -264,7 +298,7 @@ public class MainActivity extends Activity {
         pm.getMenu().add(0, 3, 2, "Limite por tela: " + (limit == 0 ? "sem limite" : limit + " vídeos"));
         pm.getMenu().add(0, 4, 3, prefs.getBoolean("nocomments", false) ? "Mostrar comentários" : "Esconder comentários");
         pm.getMenu().add(0, 5, 4, prefs.getBoolean("gray", false) ? "Tela colorida" : "Tela em preto e branco");
-        pm.getMenu().add(0, 8, 5, prefs.getBoolean("retro", true) ? "Visual normal do YouTube" : "Visual dumbphone");
+        pm.getMenu().add(0, 8, 5, prefs.getBoolean("retro", true) ? "Visual normal do YouTube" : "Visual minimalista");
         pm.getMenu().add(0, 6, 6, "Recarregar");
         pm.getMenu().add(0, 7, 7, "Sobre / código-fonte");
         pm.setOnMenuItemClickListener(item -> {
@@ -276,7 +310,7 @@ public class MainActivity extends Activity {
                 case 5: flip("gray", false); break;
                 case 6: web.reload(); break;
                 case 7: openExternal(Uri.parse("https://github.com/" + REPO)); break;
-                case 8: flip("retro", true); break;
+                case 8: flip("retro", true); web.reload(); break;
             }
             return true;
         });
