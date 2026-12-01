@@ -108,29 +108,33 @@
     'html.dumb-retro ytm-rich-item-renderer, html.dumb-retro ytm-video-with-context-renderer, html.dumb-retro ytm-compact-video-renderer, html.dumb-retro ytm-playlist-video-renderer, html.dumb-retro ytm-compact-playlist-renderer {margin:0!important;padding:14px 22px!important;border:0!important;',
     'background:transparent!important;box-shadow:none!important;min-height:0!important}',
     /* tudo dentro de um vídeo: sem recuo, sem altura travada, sem espaço reservado pra miniatura */
-    'html.dumb-retro :is(ytm-rich-item-renderer, ytm-video-with-context-renderer, ytm-compact-video-renderer, ytm-playlist-video-renderer, ytm-compact-playlist-renderer, ytm-compact-radio-renderer) * {margin:0!important;padding:0!important;min-height:0!important;max-height:none!important;',
+    'html.dumb-retro:not(.dumb-safe) :is(ytm-media-item, ytm-video-with-context-renderer, ytm-compact-video-renderer, ytm-playlist-video-renderer) * {margin:0!important;padding:0!important;min-height:0!important;max-height:none!important;',
     'max-width:100%!important;box-sizing:border-box!important;aspect-ratio:auto!important;border:0!important}',
-    'html.dumb-retro :is(ytm-rich-item-renderer, ytm-video-with-context-renderer, ytm-compact-video-renderer, ytm-playlist-video-renderer, ytm-compact-playlist-renderer, ytm-compact-radio-renderer) {box-sizing:border-box!important;width:100%!important;max-width:100%!important}',
+    'html.dumb-retro:not(.dumb-safe) :is(ytm-rich-item-renderer, ytm-video-with-context-renderer, ytm-compact-video-renderer, ytm-playlist-video-renderer, ytm-compact-playlist-renderer, ytm-compact-radio-renderer) {box-sizing:border-box!important;width:100%!important;max-width:100%!important}',
     'html.dumb-retro ytm-rich-grid-renderer [class*="row"], html.dumb-retro .rich-grid-row,',
     'html.dumb-retro ytm-rich-grid-renderer > div {margin-left:0!important;margin-right:0!important;padding-left:0!important;padding-right:0!important}',
+    'html.dumb-retro:not(.dumb-safe) ytm-rich-item-renderer [class*="ytLockup"]:not(.ytLockupMetadataViewModelTitle),',
+    'html.dumb-retro:not(.dumb-safe) yt-lockup-view-model, html.dumb-retro:not(.dumb-safe) yt-lockup-metadata-view-model {padding:0!important;margin-left:0!important;margin-right:0!important;',
+    'margin-top:0!important;margin-bottom:0!important;min-height:0!important;border:0!important}',
     /* sem avatar do canal, sem três pontinhos e sem botões dentro da lista */
-    'html.dumb-retro :is(ytm-rich-item-renderer, ytm-video-with-context-renderer, ytm-compact-video-renderer, ytm-playlist-video-renderer, ytm-compact-playlist-renderer, ytm-compact-radio-renderer) :is(button, ytm-menu-renderer, ytm-menu, ytm-channel-thumbnail-with-link-renderer,',
+    'html.dumb-retro:not(.dumb-safe) :is(ytm-rich-item-renderer, ytm-video-with-context-renderer, ytm-compact-video-renderer, ytm-playlist-video-renderer, ytm-compact-playlist-renderer, ytm-compact-radio-renderer) :is(ytm-menu-renderer, ytm-menu, ytm-channel-thumbnail-with-link-renderer,',
     '[class*="ChannelThumbnailWithLink"], .media-channel, .media-item-avatar, yt-avatar-shape, ytm-profile-icon,',
     '[class*="MenuButton"], .media-item-menu) {display:none!important}',
+    'html.dumb-retro:not(.dumb-safe) :is(ytm-media-item, ytm-video-with-context-renderer, ytm-compact-video-renderer, ytm-playlist-video-renderer) button {display:none!important}',
     /* faixa de avatares das Inscrições */
     'html.dumb-retro :is(ytm-channel-list-sub-menu-renderer, ytm-channel-list-sub-menu-avatar-renderer,',
     '[class*="channel-list-sub-menu"], [class*="ChannelListSubMenu"]) {display:none!important}',
     'html.dumb-retro ytm-rich-item-renderer:active, html.dumb-retro ytm-video-with-context-renderer:active,',
     'html.dumb-retro ytm-compact-video-renderer:active {background:#111!important}',
     /* título: até 2 linhas, sem cortar letra no meio */
-    'html.dumb-retro :is(ytm-rich-item-renderer, ytm-video-with-context-renderer, ytm-compact-video-renderer, ytm-playlist-video-renderer, ytm-compact-playlist-renderer, ytm-compact-radio-renderer) :is(h3, h4, .media-item-headline, .ytLockupMetadataViewModelTitle) {display:-webkit-box!important;',
+    'html.dumb-retro:not(.dumb-safe) :is(ytm-rich-item-renderer, ytm-video-with-context-renderer, ytm-compact-video-renderer, ytm-playlist-video-renderer, ytm-compact-playlist-renderer, ytm-compact-radio-renderer) :is(h3, h4, .media-item-headline, .ytLockupMetadataViewModelTitle) {display:-webkit-box!important;',
     '-webkit-box-orient:vertical!important;-webkit-line-clamp:2!important;overflow:hidden!important;',
-    'font-size:17px!important;line-height:23px!important;font-weight:400!important;color:#f2f2f2!important;height:auto!important}',
-    'html.dumb-retro :is(ytm-rich-item-renderer, ytm-video-with-context-renderer, ytm-compact-video-renderer, ytm-playlist-video-renderer, ytm-compact-playlist-renderer, ytm-compact-radio-renderer) :is(h3, h4, .media-item-headline, .ytLockupMetadataViewModelTitle) * {font-size:inherit!important;',
-    'line-height:inherit!important;font-weight:inherit!important;color:inherit!important;height:auto!important}',
-    'html.dumb-retro :is(ytm-rich-item-renderer, ytm-video-with-context-renderer, ytm-compact-video-renderer, ytm-playlist-video-renderer, ytm-compact-playlist-renderer, ytm-compact-radio-renderer) :is(yt-content-metadata-view-model, .media-item-byline, ytm-badge-and-byline-renderer) {',
+    'font-size:17px!important;line-height:23px!important;font-weight:400!important;color:#f2f2f2!important;height:auto!important;max-height:none!important}',
+    'html.dumb-retro:not(.dumb-safe) :is(ytm-rich-item-renderer, ytm-video-with-context-renderer, ytm-compact-video-renderer, ytm-playlist-video-renderer, ytm-compact-playlist-renderer, ytm-compact-radio-renderer) :is(h3, h4, .media-item-headline, .ytLockupMetadataViewModelTitle) * {font-size:inherit!important;',
+    'line-height:inherit!important;font-weight:inherit!important;color:inherit!important;height:auto!important;max-height:none!important}',
+    'html.dumb-retro:not(.dumb-safe) :is(ytm-rich-item-renderer, ytm-video-with-context-renderer, ytm-compact-video-renderer, ytm-playlist-video-renderer, ytm-compact-playlist-renderer, ytm-compact-radio-renderer) :is(yt-content-metadata-view-model, .media-item-byline, ytm-badge-and-byline-renderer) {',
     'display:block!important;font-size:13px!important;line-height:18px!important;color:#7a7a7a!important;margin-top:4px!important}',
-    'html.dumb-retro :is(ytm-rich-item-renderer, ytm-video-with-context-renderer, ytm-compact-video-renderer, ytm-playlist-video-renderer, ytm-compact-playlist-renderer, ytm-compact-radio-renderer) :is(yt-content-metadata-view-model, .media-item-byline, ytm-badge-and-byline-renderer) * {',
+    'html.dumb-retro:not(.dumb-safe) :is(ytm-rich-item-renderer, ytm-video-with-context-renderer, ytm-compact-video-renderer, ytm-playlist-video-renderer, ytm-compact-playlist-renderer, ytm-compact-radio-renderer) :is(yt-content-metadata-view-model, .media-item-byline, ytm-badge-and-byline-renderer) * {',
     'font-size:inherit!important;color:inherit!important}',
     /* barra de baixo: só as palavras, centralizadas */
     'html.dumb-retro ytm-pivot-bar-renderer {border:0!important;box-shadow:none!important}',
@@ -380,6 +384,24 @@
     return location.pathname + '\n' + out.join('\n');
   }
 
+  var safeChecks = 0;
+  function safetyCheck(list) {
+    if (!root.classList.contains('dumb-retro') || root.classList.contains('dumb-safe')) return;
+    var shown = 0, flat = 0;
+    for (var i = 0; i < list.length && shown < 12; i++) {
+      if (list[i].classList.contains('dumb-cut') || list[i].classList.contains('dumb-hide')) continue;
+      shown++;
+      // um vídeo de verdade tem pelo menos título + linha do canal; menos que 40px = conteúdo esmagado
+      if (list[i].offsetHeight < 40 || !(list[i].innerText || '').trim()) flat++;
+    }
+    // espera o conteúdo carregar (algumas voltas) antes de julgar
+    if (shown >= 3 && flat * 2 >= shown) {
+      if (++safeChecks >= 3) root.classList.add('dumb-safe');
+    } else {
+      safeChecks = 0;
+    }
+  }
+
   function tick() {
     ensureStyle();
     if (!checkRoute()) return;
@@ -389,6 +411,7 @@
     fixGap();
     var exempt = exemptPage();
     var list = items();
+    safetyCheck(list);
     for (var i = 0; i < list.length; i++) {
       list[i].classList.toggle('dumb-cut', !exempt && i >= allowed);
     }
