@@ -2,7 +2,11 @@ package io.github.amrlwriter.dumbtube;
 
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.content.BroadcastReceiver;
+import android.content.Context;
 import android.content.Intent;
+import android.content.IntentFilter;
+import android.content.pm.PackageManager;
 import android.content.SharedPreferences;
 import android.content.pm.ActivityInfo;
 import android.content.pm.PackageInfo;
@@ -16,6 +20,7 @@ import android.os.Handler;
 import android.os.Looper;
 import android.util.TypedValue;
 import android.view.Gravity;
+import android.view.HapticFeedbackConstants;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowManager;
@@ -61,7 +66,7 @@ public class MainActivity extends Activity {
 
     private SharedPreferences prefs;
     private String script;
-    private WebView web;
+    private DumbWebView web;
     private LinearLayout chrome;      // barra + webview
     private FrameLayout fullscreen;   // vídeo em tela cheia
     private View customView;
@@ -89,7 +94,7 @@ public class MainActivity extends Activity {
         chrome.addView(buildTopBar(), new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, dp(56)));
 
-        web = new WebView(this);
+        web = new DumbWebView(this);
         setupWebView();
         chrome.addView(web, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
@@ -111,6 +116,16 @@ public class MainActivity extends Activity {
             web.loadUrl(startUrl(getIntent()));
         }
         checkForUpdate();
+        IntentFilter f = new IntentFilter();
+        f.addAction(PlaybackService.CMD_PLAY);
+        f.addAction(PlaybackService.CMD_PAUSE);
+        f.addAction(PlaybackService.CMD_TOGGLE);
+        if (Build.VERSION.SDK_INT >= 33) registerReceiver(mediaButtons, f, Context.RECEIVER_NOT_EXPORTED);
+        else registerReceiver(mediaButtons, f);
+        if (!prefs.getBoolean("hint_wl", false)) {
+            prefs.edit().putBoolean("hint_wl", true).apply();
+            Toast.makeText(this, "Dica: segure o dedo num vídeo pra salvar em Assistir mais tarde", Toast.LENGTH_LONG).show();
+        }
     }
 
     @Override
@@ -136,6 +151,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onDestroy() {
         stopService(new Intent(this, PlaybackService.class));
+        try { unregisterReceiver(mediaButtons); } catch (Exception ignored) { }
         if (web != null) web.destroy();
         super.onDestroy();
     }
@@ -293,6 +309,7 @@ public class MainActivity extends Activity {
     private void showMenu(View anchor) {
         PopupMenu pm = new PopupMenu(this, anchor);
         int limit = prefs.getInt("limit", 15);
+        pm.getMenu().add(0, 10, 0, "Assistir mais tarde");
         pm.getMenu().add(0, 1, 0, "Entrar / trocar de conta");
         pm.getMenu().add(0, 2, 1, prefs.getBoolean("thumbs", false) ? "Esconder miniaturas" : "Mostrar miniaturas");
         pm.getMenu().add(0, 3, 2, "Limite por tela: " + (limit == 0 ? "sem limite" : limit + " vídeos"));
@@ -313,6 +330,7 @@ public class MainActivity extends Activity {
                 case 7: openExternal(Uri.parse("https://github.com/" + REPO)); break;
                 case 8: flip("retro", true); web.reload(); break;
                 case 9: shareDiagnostics(); break;
+                case 10: web.loadUrl("https://m.youtube.com/playlist?list=WL"); break;
             }
             return true;
         });
@@ -382,6 +400,10 @@ public class MainActivity extends Activity {
         web.addJavascriptInterface(new Bridge(), "DumbBridge");
         web.setWebViewClient(new Client());
         web.setWebChromeClient(new ChromeClient());
+        // o toque longo fica com o script (salvar em Assistir mais tarde), não com a seleção de texto
+        web.setOnLongClickListener(v -> true);
+        web.setLongClickable(false);
+        web.setHapticFeedbackEnabled(false);
     }
 
     private String configJson() {
@@ -533,29 +555,68 @@ public class MainActivity extends Activity {
 
     /** Chamado pelo script quando um vídeo começa ou para. */
     private boolean serviceOn = false;
+    // pausado: a notificação com o botão "Tocar" fica 10 min antes de sumir
     private final Runnable stopPlayback = () -> {
         stopService(new Intent(this, PlaybackService.class));
         serviceOn = false;
     };
 
+    private void updatePlayback(boolean playing) {
+        ui.removeCallbacks(stopPlayback);
+        String title = web.getTitle();
+        if (title != null) title = title.replaceFirst("\\s*-\\s*YouTube$", "");
+        Intent i = new Intent(this, PlaybackService.class)
+                .setAction(PlaybackService.ACTION_UPDATE)
+                .putExtra("playing", playing)
+                .putExtra("title", title == null || title.isEmpty() ? "DumbTube" : title);
+        try {
+            if (serviceOn) {
+                startService(i);              // já está em primeiro plano: só atualiza
+            } else if (playing) {
+                startForegroundService(i);
+                serviceOn = true;
+                askNotificationPermissionOnce();
+            }
+        } catch (Exception ignored) {
+            // Android pode recusar com o app em segundo plano; o vídeo segue mesmo assim.
+        }
+        if (!playing && serviceOn) ui.postDelayed(stopPlayback, 10 * 60 * 1000);
+    }
+
+    private void askNotificationPermissionOnce() {
+        if (Build.VERSION.SDK_INT < 33 || prefs.getBoolean("asked_notif", false)) return;
+        prefs.edit().putBoolean("asked_notif", true).apply();
+        if (checkSelfPermission("android.permission.POST_NOTIFICATIONS") != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, 7);
+        }
+    }
+
+    /** Botões da notificação / tela de bloqueio / fone de ouvido. */
+    private final BroadcastReceiver mediaButtons = new BroadcastReceiver() {
+        @Override
+        public void onReceive(Context c, Intent intent) {
+            String js;
+            if (PlaybackService.CMD_PLAY.equals(intent.getAction())) js = "v.play()";
+            else if (PlaybackService.CMD_PAUSE.equals(intent.getAction())) js = "v.pause()";
+            else js = "(v.paused ? v.play() : v.pause())";
+            web.evaluateJavascript("(function(){var v=document.querySelector('video');if(v){" + js + ";}})()", null);
+        }
+    };
+
     private class Bridge {
         @JavascriptInterface
         public void playing(boolean playing) {
-            ui.post(() -> {
-                ui.removeCallbacks(stopPlayback);
-                if (!playing) {
-                    // espera um pouco: pausas curtas (troca de vídeo, buffer) não derrubam o serviço
-                    ui.postDelayed(stopPlayback, 4000);
-                    return;
-                }
-                if (serviceOn) return;
-                try {
-                    startForegroundService(new Intent(MainActivity.this, PlaybackService.class));
-                    serviceOn = true;
-                } catch (Exception ignored) {
-                    // Android pode recusar iniciar o serviço com o app em segundo plano; o vídeo segue mesmo assim.
-                }
-            });
+            ui.post(() -> updatePlayback(playing));
+        }
+
+        @JavascriptInterface
+        public void toast(String message) {
+            ui.post(() -> Toast.makeText(MainActivity.this, message, Toast.LENGTH_SHORT).show());
+        }
+
+        @JavascriptInterface
+        public void haptic() {
+            ui.post(() -> web.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS));
         }
     }
 

@@ -166,7 +166,13 @@
     'justify-content:space-between!important;font:400 14px/1.3 Roboto,Arial,sans-serif!important}',
     '#dumb-bar button {background:transparent!important;color:#f2f2f2!important;border:0!important;border-radius:10px!important;',
     'padding:6px 12px!important;font:500 14px Roboto,Arial,sans-serif!important}',
-    '#dumb-bar button:disabled {color:#555!important}'
+    '#dumb-bar button:disabled {color:#555!important}',
+    '#dumb-wl {display:inline-block!important;margin:6px 16px 10px!important;padding:9px 16px!important;border:0!important;',
+    'border-radius:18px!important;background:#1a1a1a!important;color:#f2f2f2!important;font:500 14px Roboto,Arial,sans-serif!important}',
+    '#dumb-wl:active {background:#2a2a2a!important}',
+    /* toque longo nos vídeos não seleciona texto nem abre menu do sistema */
+    'ytm-rich-item-renderer, ytm-video-with-context-renderer, ytm-compact-video-renderer, yt-lockup-view-model',
+    '{-webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none!important}'
   ].join('\n');
 
   function ensureStyle() {
@@ -444,6 +450,7 @@
     var list = items();
     safetyCheck(list);
     unclipTitles(list);
+    watchButton();
     for (var i = 0; i < list.length; i++) {
       list[i].classList.toggle('dumb-cut', !exempt && i >= allowed);
     }
@@ -470,6 +477,143 @@
     if (document.querySelector('.ad-showing')) return;
     if (v.duration && isFinite(v.duration) && v.duration - v.currentTime < 0.4) v.pause();
   }, true);
+
+  /* ---------- Assistir mais tarde ---------- */
+  function toast(msg) { try { window.DumbBridge.toast(msg); } catch (e) {} }
+  function haptic() { try { window.DumbBridge.haptic(); } catch (e) {} }
+  function readCookie(name) {
+    var m = document.cookie.match('(?:^|; )' + name.replace(/[.$?*|{}()[\]\\/+^]/g, '\\$&') + '=([^;]*)');
+    return m ? decodeURIComponent(m[1]) : null;
+  }
+  function sha1hex(text) {
+    return crypto.subtle.digest('SHA-1', new TextEncoder().encode(text)).then(function (buf) {
+      return Array.prototype.map.call(new Uint8Array(buf), function (b) { return ('0' + b.toString(16)).slice(-2); }).join('');
+    });
+  }
+  function videoIdFrom(el) {
+    var a = el && el.querySelector('a[href*="watch?v="], a[href*="/watch?"]');
+    if (!a) return null;
+    var m = a.getAttribute('href').match(/[?&]v=([\w-]{6,})/);
+    return m ? m[1] : null;
+  }
+
+  // Mesmo pedido que o próprio site faz ao tocar em "Salvar em Assistir mais tarde"
+  function saveWatchLater(id) {
+    var Y = window.ytcfg;
+    var key = Y && Y.get && Y.get('INNERTUBE_API_KEY');
+    var ctx = Y && Y.get && Y.get('INNERTUBE_CONTEXT');
+    var sid = readCookie('SAPISID') || readCookie('__Secure-3PAPISID');
+    if (!sid) return Promise.reject('login');
+    if (!key || !ctx) return Promise.reject('cfg');
+    var ts = Math.floor(Date.now() / 1000), origin = location.origin;
+    return sha1hex(ts + ' ' + sid + ' ' + origin).then(function (hash) {
+      return fetch('/youtubei/v1/browse/edit_playlist?key=' + key + '&prettyPrint=false', {
+        method: 'POST',
+        credentials: 'include',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'SAPISIDHASH ' + ts + '_' + hash,
+          'X-Origin': origin,
+          'X-Goog-AuthUser': String(Y.get('SESSION_INDEX') || 0),
+          'X-Youtube-Client-Name': String(Y.get('INNERTUBE_CONTEXT_CLIENT_NAME') || 2),
+          'X-Youtube-Client-Version': String(Y.get('INNERTUBE_CLIENT_VERSION') || '')
+        },
+        body: JSON.stringify({ context: ctx, playlistId: 'WL',
+          actions: [{ addedVideoId: id, action: 'ACTION_ADD_VIDEO' }] })
+      });
+    }).then(function (r) {
+      if (r.status === 401 || r.status === 403) throw 'login';
+      if (!r.ok) throw 'http' + r.status;
+      return r.json();
+    }).then(function (j) {
+      if (j && j.status && j.status !== 'STATUS_SUCCEEDED') throw j.status;
+      return j;
+    });
+  }
+
+  // Plano B: abre o menu escondido do vídeo e toca na opção certa
+  var WL_TEXT = /assistir mais tarde|watch later/i;
+  function saveViaMenu(item) {
+    return new Promise(function (resolve, reject) {
+      var btn = item.querySelector('ytm-menu-renderer button, [class*="MenuButton"] button, button[class*="MenuButton"], .media-item-menu button');
+      if (!btn) return reject('nomenu');
+      btn.click();
+      var tries = 0;
+      var t = setInterval(function () {
+        var opts = document.querySelectorAll('ytm-menu-service-item-renderer, ytm-menu-item, [role="menuitem"], yt-list-item-view-model, .menu-item');
+        for (var i = 0; i < opts.length; i++) {
+          if (WL_TEXT.test(opts[i].textContent || '')) {
+            clearInterval(t);
+            (opts[i].querySelector('button') || opts[i]).click();
+            return resolve();
+          }
+        }
+        if (++tries > 15) { clearInterval(t); reject('noopt'); }
+      }, 100);
+    });
+  }
+
+  function doSave(id, item) {
+    if (!id) return;
+    haptic();
+    saveWatchLater(id).then(function () {
+      toast('Salvo em Assistir mais tarde');
+    }).catch(function (err) {
+      if (err === 'login') { toast('Entre na sua conta pra salvar'); return; }
+      if (!item) { toast('Não consegui salvar agora'); return; }
+      saveViaMenu(item).then(function () { toast('Salvo em Assistir mais tarde'); })
+        .catch(function () { toast('Não consegui salvar agora'); });
+    });
+  }
+
+  // Segurar o dedo num vídeo da lista = salvar
+  var lp = { timer: null, x: 0, y: 0, fired: false };
+  document.addEventListener('touchstart', function (e) {
+    var it = e.target.closest && e.target.closest(ITEM);
+    if (!it) return;
+    var outer = it.closest('ytm-rich-item-renderer') || it;
+    var t = e.touches[0];
+    lp.x = t.clientX; lp.y = t.clientY; lp.fired = false;
+    clearTimeout(lp.timer);
+    lp.timer = setTimeout(function () {
+      lp.fired = true;
+      outer.style.transition = 'background .2s';
+      outer.style.background = '#1c1c1c';
+      setTimeout(function () { outer.style.background = ''; }, 350);
+      doSave(videoIdFrom(outer), outer);
+    }, 550);
+  }, { passive: true, capture: true });
+  document.addEventListener('touchmove', function (e) {
+    var t = e.touches[0];
+    if (Math.abs(t.clientX - lp.x) > 10 || Math.abs(t.clientY - lp.y) > 10) clearTimeout(lp.timer);
+  }, { passive: true, capture: true });
+  ['touchend', 'touchcancel'].forEach(function (ev) {
+    document.addEventListener(ev, function () { clearTimeout(lp.timer); }, { passive: true, capture: true });
+  });
+  // depois do toque longo, o "clique" que vem junto não abre o vídeo
+  document.addEventListener('click', function (e) {
+    if (lp.fired) { lp.fired = false; e.preventDefault(); e.stopPropagation(); }
+  }, true);
+  document.addEventListener('contextmenu', function (e) {
+    if (e.target.closest && e.target.closest(ITEM)) e.preventDefault();
+  }, true);
+
+  // Botão na tela do vídeo
+  function watchButton() {
+    if (location.pathname !== '/watch') return;
+    var id = (location.search.match(/[?&]v=([\w-]{6,})/) || [])[1];
+    var btn = document.getElementById('dumb-wl');
+    if (btn && btn.dataset.vid === id && document.body.contains(btn)) return;
+    if (btn) btn.remove();
+    var anchor = document.querySelector('ytm-slim-video-metadata-section-renderer, ytm-slim-video-information-renderer, ytm-video-description-header-renderer');
+    if (!anchor || !id) return;
+    btn = document.createElement('button');
+    btn.id = 'dumb-wl';
+    btn.dataset.vid = id;
+    btn.textContent = '+  Assistir mais tarde';
+    btn.onclick = function (e) { e.preventDefault(); e.stopPropagation(); doSave(id, null); };
+    anchor.insertAdjacentElement('afterend', btn);
+  }
 
   /* ---------- API ---------- */
   function apply(c) {

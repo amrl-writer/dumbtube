@@ -6,7 +6,8 @@ YouTube no estilo **dumbphone** para Android. Você entra com a sua conta (o You
 - **Sem Shorts e sem posts da comunidade**: somem do menu, dos feeds, da busca e das abas dos canais; link de Short abre como vídeo normal
 - **Scroll limitado**: 15 vídeos por tela; depois disso, mais 5 só depois de esperar 5 segundos (até 3 vezes)
 - **Botão "Algoritmo: OFF"**: abre direto nas Inscrições (em ordem de publicação) e esconde a página Início, os recomendados, a tela final e o autoplay. Pra religar tem uma espera de 3 segundos.
-- **Segundo plano**: o vídeo continua tocando com a tela desligada
+- **Segundo plano**: o vídeo continua tocando com a tela bloqueada, com tocar/pausar na notificação e na tela de bloqueio
+- **Assistir mais tarde**: segure o dedo num vídeo da lista pra salvar; na tela do vídeo tem o botão "+ Assistir mais tarde"; a lista fica em ⋯ → Assistir mais tarde
 - **Visual minimalista**: tela preta, só texto, sem divisórias, sem avatares e uma barra só no topo com busca (dá pra voltar ao visual normal no menu ⋯)
 - Opcional: esconder comentários e deixar a tela em preto e branco
 
